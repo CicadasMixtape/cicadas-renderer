@@ -3,7 +3,7 @@ name: build
 on:
   push:
     tags:
-      - "*"
+      - "26.3-*"
 
 jobs:
   build:
