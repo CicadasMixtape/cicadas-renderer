@@ -62,4 +62,6 @@ class SimpleAnimation(
         this.easing = easing
         return this
     }
+
+    fun finished() = finished
 }
