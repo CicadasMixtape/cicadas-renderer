@@ -55,11 +55,13 @@ open class UIContext protected constructor(
 
     fun level() = inLevel()
 
+    fun currentColor() = Renderer2D.currentColor()
+
+    fun setColor(color: Color) = Renderer2D.setColor(color)
+
     fun backupColor() = Renderer2D.backupColor()
 
     fun resetColor() = Renderer2D.resetColor()
-
-    fun setColor(color: Color) = Renderer2D.setColor(color)
 
     fun stack() = stack
 

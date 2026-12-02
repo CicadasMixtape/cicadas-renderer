@@ -45,6 +45,10 @@ class SimpleAnimation(
         finishValue = newValue
     }
 
+    fun duration() = duration
+
+    fun easing() = easing
+
     fun duration(duration: Duration): SimpleAnimation {
         this.duration = duration
         return this

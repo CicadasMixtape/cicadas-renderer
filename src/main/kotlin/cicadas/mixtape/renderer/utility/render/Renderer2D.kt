@@ -35,11 +35,13 @@ import java.awt.Color
 object Renderer2D : BatchRenderer() {
     private val shaderColor = ShaderColor()
 
+    fun currentColor() = shaderColor.current()
+
+    fun setColor(color: Color) = shaderColor.set(color)
+
     fun backupColor() = shaderColor.backup()
 
     fun resetColor() = shaderColor.reset()
-
-    fun setColor(color: Color) = shaderColor.set(color)
 
     fun drawRect(
         context: UIContext,

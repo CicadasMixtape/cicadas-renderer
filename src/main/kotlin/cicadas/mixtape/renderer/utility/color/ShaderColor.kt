@@ -7,15 +7,15 @@ class ShaderColor {
     private var current = Color.WHITE!!
     private val stack = ArrayDeque<Color>()
 
-    fun backup() = stack.addLast(current)
-
-    fun reset() {
-        current = stack.removeLast()
-    }
+    fun current() = current
 
     fun set(color: Color) {
         current = current.mul(color)
     }
 
-    fun current() = current
+    fun backup() = stack.addLast(current)
+
+    fun reset() {
+        current = stack.removeLast()
+    }
 }
