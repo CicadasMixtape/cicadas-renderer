@@ -36,6 +36,12 @@ class SpringAnimation(
         value = newValue
     }
 
+    fun stiffness() = stiffness
+
+    fun damping() = damping
+
+    fun mass() = mass
+
     fun stiffness(stiffness: Float): SpringAnimation {
         this.stiffness = stiffness
         return this
