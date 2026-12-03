@@ -32,7 +32,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.CicadasMixtape:cicadas-renderer:26.3-1.2")
+    implementation("com.github.CicadasMixtape:cicadas-renderer:26.3-1.3")
 }
 ```
 
