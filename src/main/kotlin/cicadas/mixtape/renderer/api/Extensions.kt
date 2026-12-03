@@ -7,10 +7,8 @@ import cicadas.mixtape.renderer.shader.slice.CustomSlice
 import com.github.weisj.jsvg.SVGDocument
 import com.github.weisj.jsvg.view.FloatSize
 import com.github.weisj.jsvg.view.ViewBox
-import com.mojang.blaze3d.buffers.GpuBuffer
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.platform.NativeImage
-import com.mojang.blaze3d.systems.GpuDevice
 import com.mojang.blaze3d.systems.RenderPass
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.vertex.VertexConsumer
@@ -75,15 +73,6 @@ fun VertexConsumer.addVertex(
     y: Float,
     width: Float,
     height: Float,
-    radius: Float
-) = addVertex(matrix4f, x, y, 0f).setSize(width, height).setRadius(radius)
-
-fun VertexConsumer.addVertex(
-    matrix4f: Matrix4f,
-    x: Float,
-    y: Float,
-    width: Float,
-    height: Float,
     radius: Float,
     squirt: Float
 ) = addVertex(matrix4f, x, y, 0f).setSize(width, height).setRadius(radius).setSquirt(squirt)
@@ -108,8 +97,6 @@ fun VertexConsumer.addLine(
 val RenderTarget.screenSize get() = Vector2f(width.toFloat(), height.toFloat())
 
 fun RenderTarget.clearColorAndDepth() = RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(colorTexture!!, 0, depthTexture!!, 1.0)
-
-fun GpuDevice.createBuffer(name: String, size: Int) = createBuffer({ "${name}Buffer" }, GpuBuffer.USAGE_UNIFORM or GpuBuffer.USAGE_COPY_DST, size.toLong())
 
 fun RenderPass.setSampler(sampler: CustomSampler) = bindTexture(sampler.name, sampler.texture, RenderSystem.getSamplerCache().getClampToEdge(sampler.filter))
 
