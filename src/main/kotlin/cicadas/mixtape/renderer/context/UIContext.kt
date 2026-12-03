@@ -8,6 +8,7 @@ import cicadas.mixtape.renderer.shader.projection.Projection
 import cicadas.mixtape.renderer.svg.SVGTexture
 import cicadas.mixtape.renderer.utility.render.Renderer2D
 import com.github.weisj.jsvg.view.FloatSize
+import com.mojang.blaze3d.textures.FilterMode
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.MouseHandler
 import net.minecraft.client.renderer.texture.AbstractTexture
@@ -102,8 +103,9 @@ open class UIContext protected constructor(
         y: Float,
         width: Float,
         height: Float,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawTexture(this, texture, x, y, width, height, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawTexture(this, texture, x, y, width, height, gradient, filterMode)
 
     fun drawTexture(
         id: Identifier,
@@ -111,8 +113,9 @@ open class UIContext protected constructor(
         y: Float,
         width: Float,
         height: Float,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawTexture(this, id, x, y, width, height, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawTexture(this, id, x, y, width, height, gradient, filterMode)
 
     fun drawRoundedTexture(
         texture: AbstractTexture,

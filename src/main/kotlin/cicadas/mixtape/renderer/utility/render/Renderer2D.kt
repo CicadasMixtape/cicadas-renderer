@@ -135,14 +135,15 @@ object Renderer2D : BatchRenderer() {
         y: Float,
         width: Float,
         height: Float,
-        gradient: Gradient = Gradient.EMPTY
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
     ) {
         batching.add(
             Batched.builder()
                 .matrix4f(context.matrix4f())
                 .pipeline(CicadasPipelines.POSITION_TEXTURE_COLOR_PIPELINE)
                 .scissorState(ScissorUtility.copyState())
-                .sampler(CustomSampler(0, texture.textureView, FilterMode.NEAREST))
+                .sampler(CustomSampler(0, texture.textureView, filterMode))
                 .slice(context.projection())
                 .vertex {
                     it.addVertex(context.matrix4f(), x,         y + height, 0f).setUv(0f, 1f).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
@@ -162,9 +163,10 @@ object Renderer2D : BatchRenderer() {
         y: Float,
         width: Float,
         height: Float,
-        gradient: Gradient = Gradient.EMPTY
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
     ) {
-        drawTexture(context, mc.textureManager.getTexture(id), x, y, width, height, gradient)
+        drawTexture(context, mc.textureManager.getTexture(id), x, y, width, height, gradient, filterMode)
     }
 
     fun drawRoundedTexture(
@@ -377,7 +379,7 @@ object Renderer2D : BatchRenderer() {
         y: Float,
         gradient: Gradient = Gradient.EMPTY
     ) {
-        drawTexture(context, texture, x, y, texture.width(), texture.height(), gradient)
+        drawTexture(context, texture, x, y, texture.width(), texture.height(), gradient, FilterMode.LINEAR)
     }
 
     fun drawVector(
