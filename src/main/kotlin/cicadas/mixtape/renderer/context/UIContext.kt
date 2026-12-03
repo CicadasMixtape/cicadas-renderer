@@ -9,6 +9,7 @@ import cicadas.mixtape.renderer.svg.SVGTexture
 import cicadas.mixtape.renderer.utility.render.Renderer2D
 import com.github.weisj.jsvg.view.FloatSize
 import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.renderpearl.api.textures.FilterMode
 import net.minecraft.client.MouseHandler
 import net.minecraft.client.renderer.texture.AbstractTexture
 import net.minecraft.network.chat.Component
@@ -102,8 +103,9 @@ open class UIContext protected constructor(
         y: Float,
         width: Float,
         height: Float,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawTexture(this, texture, x, y, width, height, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawTexture(this, texture, x, y, width, height, gradient, filterMode)
 
     fun drawTexture(
         id: Identifier,
@@ -111,8 +113,9 @@ open class UIContext protected constructor(
         y: Float,
         width: Float,
         height: Float,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawTexture(this, id, x, y, width, height, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawTexture(this, id, x, y, width, height, gradient, filterMode)
 
     fun drawRoundedTexture(
         texture: AbstractTexture,
@@ -121,8 +124,9 @@ open class UIContext protected constructor(
         width: Float,
         height: Float,
         radius: Radius = Radius.EMPTY,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawRoundedTexture(this, texture, x, y, width, height, radius, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawRoundedTexture(this, texture, x, y, width, height, radius, gradient, filterMode)
 
     fun drawRoundedTexture(
         id: Identifier,
@@ -131,8 +135,9 @@ open class UIContext protected constructor(
         width: Float,
         height: Float,
         radius: Radius = Radius.EMPTY,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawRoundedTexture(this, id, x, y, width, height, radius, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawRoundedTexture(this, id, x, y, width, height, radius, gradient, filterMode)
 
     fun drawSquircle(
         x: Float,
