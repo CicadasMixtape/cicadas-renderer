@@ -44,14 +44,14 @@ object CicadasSnippets {
 
     @JvmField
     val RECT_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexBinding(0, CicadasFormats.RECT)
+        .withVertexBinding(0, CicadasFormats.SQUIRCLE)
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
         .buildSnippet()
 
     @JvmField
     val SHADOW_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexBinding(0, CicadasFormats.RECT)
+        .withVertexBinding(0, CicadasFormats.SQUIRCLE)
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
         .withBindGroupLayout(CicadasLayouts.SHADOW_LAYOUT)
@@ -59,23 +59,15 @@ object CicadasSnippets {
 
     @JvmField
     val TEXTURE_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexBinding(0, CicadasFormats.RECT)
+        .withVertexBinding(0, CicadasFormats.SQUIRCLE)
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
         .withBindGroupLayout(CicadasLayouts.SAMPLER_LAYOUT)
         .buildSnippet()
 
     @JvmField
-    val SQUIRCLE_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexBinding(0, CicadasFormats.SQUIRCLE)
-        .withPrimitiveTopology(PrimitiveTopology.QUADS)
-        .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withBindGroupLayout(CicadasLayouts.SQUIRCLE_LAYOUT)
-        .buildSnippet()
-
-    @JvmField
     val BLUR_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexBinding(0, CicadasFormats.RECT)
+        .withVertexBinding(0, CicadasFormats.SQUIRCLE)
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
         .withBindGroupLayout(CicadasLayouts.SAMPLER_LAYOUT)
@@ -84,7 +76,7 @@ object CicadasSnippets {
 
     @JvmField
     val LIQUID_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexBinding(0, CicadasFormats.RECT)
+        .withVertexBinding(0, CicadasFormats.SQUIRCLE)
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
         .withBindGroupLayout(CicadasLayouts.SAMPLER_LAYOUT)

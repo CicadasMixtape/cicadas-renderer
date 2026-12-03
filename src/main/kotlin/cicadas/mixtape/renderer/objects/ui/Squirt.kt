@@ -8,7 +8,7 @@ open class Squirt(
 ) {
     companion object {
         @JvmField
-        val EMPTY = Squirt(0f, 0f, 0f, 0f)
+        val EMPTY = Squirt(2f, 2f, 2f, 2f)
     }
 
     data class All(val squirt: Float) : Squirt(squirt, squirt, squirt, squirt)

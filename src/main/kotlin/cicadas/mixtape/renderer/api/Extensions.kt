@@ -72,15 +72,6 @@ fun VertexConsumer.addVertex(
     y: Float,
     width: Float,
     height: Float,
-    radius: Float
-) = addVertex(matrix4f, x, y, 0f).setSize(width, height).setRadius(radius)
-
-fun VertexConsumer.addVertex(
-    matrix4f: Matrix4f,
-    x: Float,
-    y: Float,
-    width: Float,
-    height: Float,
     radius: Float,
     squirt: Float
 ) = addVertex(matrix4f, x, y, 0f).setSize(width, height).setRadius(radius).setSquirt(squirt)

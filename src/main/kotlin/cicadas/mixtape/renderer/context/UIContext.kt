@@ -84,8 +84,9 @@ open class UIContext protected constructor(
         width: Float,
         height: Float,
         radius: Radius,
-        gradient: Gradient
-    ) = Renderer2D.drawRoundedRect(this, x, y, width, height, radius, gradient)
+        gradient: Gradient,
+        squirt: Squirt = Squirt.EMPTY
+    ) = Renderer2D.drawRoundedRect(this, x, y, width, height, radius, gradient, squirt)
 
     fun drawShadow(
         x: Float,
@@ -94,8 +95,9 @@ open class UIContext protected constructor(
         height: Float,
         power: Float,
         radius: Radius,
-        gradient: Gradient
-    ) = Renderer2D.drawShadow(this, x, y, width, height, power, radius, gradient)
+        gradient: Gradient,
+        squirt: Squirt = Squirt.EMPTY
+    ) = Renderer2D.drawShadow(this, x, y, width, height, power, radius, gradient, squirt)
 
     fun drawTexture(
         texture: AbstractTexture,
@@ -125,8 +127,9 @@ open class UIContext protected constructor(
         height: Float,
         radius: Radius = Radius.EMPTY,
         gradient: Gradient = Gradient.EMPTY,
+        squirt: Squirt = Squirt.EMPTY,
         filterMode: FilterMode = FilterMode.NEAREST
-    ) = Renderer2D.drawRoundedTexture(this, texture, x, y, width, height, radius, gradient, filterMode)
+    ) = Renderer2D.drawRoundedTexture(this, texture, x, y, width, height, radius, gradient, squirt, filterMode)
 
     fun drawRoundedTexture(
         id: Identifier,
@@ -136,18 +139,9 @@ open class UIContext protected constructor(
         height: Float,
         radius: Radius = Radius.EMPTY,
         gradient: Gradient = Gradient.EMPTY,
+        squirt: Squirt = Squirt.EMPTY,
         filterMode: FilterMode = FilterMode.NEAREST
-    ) = Renderer2D.drawRoundedTexture(this, id, x, y, width, height, radius, gradient, filterMode)
-
-    fun drawSquircle(
-        x: Float,
-        y: Float,
-        width: Float,
-        height: Float,
-        squirt: Squirt,
-        radius: Radius,
-        gradient: Gradient
-    ) = Renderer2D.drawSquircle(this, x, y, width, height, squirt, radius, gradient)
+    ) = Renderer2D.drawRoundedTexture(this, id, x, y, width, height, radius, gradient, squirt, filterMode)
 
     fun drawRoundedBlur(
         x: Float,
@@ -155,8 +149,9 @@ open class UIContext protected constructor(
         width: Float,
         height: Float,
         radius: Radius,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawRoundedBlur(this, x, y, width, height, radius, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        squirt: Squirt = Squirt.EMPTY
+    ) = Renderer2D.drawRoundedBlur(this, x, y, width, height, radius, gradient, squirt)
 
     fun drawLiquidGlass(
         x: Float,
@@ -166,8 +161,9 @@ open class UIContext protected constructor(
         power: Float,
         clean: Boolean,
         radius: Radius,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawLiquidGlass(this, x, y, width, height, power, clean, radius, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        squirt: Squirt = Squirt.EMPTY
+    ) = Renderer2D.drawLiquidGlass(this, x, y, width, height, power, clean, radius, gradient, squirt)
 
     fun drawText(
         font: Font,

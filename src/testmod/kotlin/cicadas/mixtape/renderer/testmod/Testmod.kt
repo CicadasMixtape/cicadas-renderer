@@ -55,7 +55,7 @@ object Testmod : ModInitializer {
         var x = 25f
         context.drawRoundedRect(x, 25f, 100f, 100f, RADIUS, GRADIENT)
         context.drawRect(x, 150f, 100f, 100f, GRADIENT)
-        context.drawSquircle(x, 275f, 100f, 100f, SQUIRT, RADIUS, GRADIENT)
+        context.drawRoundedRect(x, 275f, 100f, 100f, RADIUS, GRADIENT, SQUIRT)
         context.drawShadow(x + 15f, 415f, 70f, 70f, 30f, Radius.All(15f), Gradient.All(Color.BLACK.withAlpha(150)))
 
         x += 125f

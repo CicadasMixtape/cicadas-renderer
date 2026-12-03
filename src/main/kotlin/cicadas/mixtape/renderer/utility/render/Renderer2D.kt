@@ -75,7 +75,8 @@ object Renderer2D : BatchRenderer() {
         width: Float,
         height: Float,
         radius: Radius,
-        gradient: Gradient
+        gradient: Gradient,
+        squirt: Squirt = Squirt.EMPTY
     ) {
         batching.add(
             Batched.builder()
@@ -84,10 +85,10 @@ object Renderer2D : BatchRenderer() {
                 .scissorState(ScissorUtility.copyState())
                 .slice(context.projection())
                 .vertex {
-                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
                     4
                 }
                 .build()
@@ -102,7 +103,8 @@ object Renderer2D : BatchRenderer() {
         height: Float,
         power: Float,
         radius: Radius,
-        gradient: Gradient
+        gradient: Gradient,
+        squirt: Squirt = Squirt.EMPTY
     ) {
         val x = x - power
         val y = y - power
@@ -118,10 +120,10 @@ object Renderer2D : BatchRenderer() {
                 .slice(context.projection())
                 .slice(ShadowUniform.update(ShadowData(power)))
                 .vertex {
-                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
                     4
                 }
                 .build()
@@ -165,9 +167,7 @@ object Renderer2D : BatchRenderer() {
         height: Float,
         gradient: Gradient = Gradient.EMPTY,
         filterMode: FilterMode = FilterMode.NEAREST
-    ) {
-        drawTexture(context, mc.textureManager.getTexture(id), x, y, width, height, gradient, filterMode)
-    }
+    ) = drawTexture(context, mc.textureManager.getTexture(id), x, y, width, height, gradient, filterMode)
 
     fun drawRoundedTexture(
         context: UIContext,
@@ -178,6 +178,7 @@ object Renderer2D : BatchRenderer() {
         height: Float,
         radius: Radius = Radius.EMPTY,
         gradient: Gradient = Gradient.EMPTY,
+        squirt: Squirt = Squirt.EMPTY,
         filterMode: FilterMode = FilterMode.NEAREST
     ) {
         batching.add(
@@ -188,10 +189,10 @@ object Renderer2D : BatchRenderer() {
                 .sampler(CustomSampler(0, texture.textureView, filterMode))
                 .slice(context.projection())
                 .vertex {
-                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
                     4
                 }
                 .build()
@@ -207,37 +208,9 @@ object Renderer2D : BatchRenderer() {
         height: Float,
         radius: Radius = Radius.EMPTY,
         gradient: Gradient = Gradient.EMPTY,
+        squirt: Squirt = Squirt.EMPTY,
         filterMode: FilterMode = FilterMode.NEAREST
-    ) {
-        drawRoundedTexture(context, mc.textureManager.getTexture(id), x, y, width, height, radius, gradient, filterMode)
-    }
-
-    fun drawSquircle(
-        context: UIContext,
-        x: Float,
-        y: Float,
-        width: Float,
-        height: Float,
-        squirt: Squirt,
-        radius: Radius,
-        gradient: Gradient
-    ) {
-        batching.add(
-            Batched.builder()
-                .matrix4f(context.matrix4f())
-                .pipeline(CicadasPipelines.SQUIRCLE_PIPELINE)
-                .scissorState(ScissorUtility.copyState())
-                .slice(context.projection())
-                .vertex {
-                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
-                    4
-                }
-                .build()
-        )
-    }
+    ) = drawRoundedTexture(context, mc.textureManager.getTexture(id), x, y, width, height, radius, gradient, squirt, filterMode)
 
     fun drawRoundedBlur(
         context: UIContext,
@@ -246,7 +219,8 @@ object Renderer2D : BatchRenderer() {
         width: Float,
         height: Float,
         radius: Radius,
-        gradient: Gradient = Gradient.EMPTY
+        gradient: Gradient = Gradient.EMPTY,
+        squirt: Squirt = Squirt.EMPTY
     ) {
         batching.add(
             Batched.builder()
@@ -257,10 +231,10 @@ object Renderer2D : BatchRenderer() {
                 .slice(context.projection())
                 .slice(ScreenUniform.update(ScreenData(mainTarget.screenSize)))
                 .vertex {
-                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
                     4
                 }
                 .build()
@@ -276,7 +250,8 @@ object Renderer2D : BatchRenderer() {
         power: Float,
         clean: Boolean,
         radius: Radius,
-        gradient: Gradient = Gradient.EMPTY
+        gradient: Gradient = Gradient.EMPTY,
+        squirt: Squirt = Squirt.EMPTY
     ) {
         batching.add(
             Batched.builder()
@@ -288,10 +263,10 @@ object Renderer2D : BatchRenderer() {
                 .slice(LiquidUniform.update(LiquidData(power)))
                 .slice(ScreenUniform.update(ScreenData(mainTarget.screenSize)))
                 .vertex {
-                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
-                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(shaderColor.current()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(shaderColor.current()).rgb)
                     4
                 }
                 .build()
@@ -326,9 +301,7 @@ object Renderer2D : BatchRenderer() {
         x: Float,
         y: Float,
         color: Color = Color.WHITE
-    ) {
-        drawText(context, font, Component.literal(text), x, y, color)
-    }
+    ) = drawText(context, font, Component.literal(text), x, y, color)
 
     fun drawCenteredText(
         context: UIContext,
@@ -337,9 +310,7 @@ object Renderer2D : BatchRenderer() {
         x: Float,
         y: Float,
         color: Color = Color.WHITE
-    ) {
-        drawText(context, font, text, x - font.getWidth(text) / 2f, y, color)
-    }
+    ) = drawText(context, font, text, x - font.getWidth(text) / 2f, y, color)
 
     fun drawCenteredText(
         context: UIContext,
@@ -348,9 +319,7 @@ object Renderer2D : BatchRenderer() {
         x: Float,
         y: Float,
         color: Color = Color.WHITE
-    ) {
-        drawText(context, font, text, x - font.getWidth(text) / 2f, y, color)
-    }
+    ) = drawText(context, font, text, x - font.getWidth(text) / 2f, y, color)
 
     fun drawRightText(
         context: UIContext,
@@ -359,9 +328,7 @@ object Renderer2D : BatchRenderer() {
         x: Float,
         y: Float,
         color: Color = Color.WHITE
-    ) {
-        drawText(context, font, text, x - font.getWidth(text), y, color)
-    }
+    ) = drawText(context, font, text, x - font.getWidth(text), y, color)
 
     fun drawRightText(
         context: UIContext,
@@ -370,9 +337,7 @@ object Renderer2D : BatchRenderer() {
         x: Float,
         y: Float,
         color: Color = Color.WHITE
-    ) {
-        drawText(context, font, text, x - font.getWidth(text), y, color)
-    }
+    ) = drawText(context, font, text, x - font.getWidth(text), y, color)
 
     fun drawVector(
         context: UIContext,
@@ -380,9 +345,7 @@ object Renderer2D : BatchRenderer() {
         x: Float,
         y: Float,
         gradient: Gradient = Gradient.EMPTY
-    ) {
-        drawTexture(context, texture, x, y, texture.width(), texture.height(), gradient, FilterMode.LINEAR)
-    }
+    ) = drawTexture(context, texture, x, y, texture.width(), texture.height(), gradient, FilterMode.LINEAR)
 
     fun drawVector(
         context: UIContext,
@@ -391,7 +354,5 @@ object Renderer2D : BatchRenderer() {
         x: Float,
         y: Float,
         gradient: Gradient = Gradient.EMPTY
-    ) {
-        drawVector(context, SVGManager.getTexture(id, size), x, y, gradient)
-    }
+    ) = drawVector(context, SVGManager.getTexture(id, size), x, y, gradient)
 }

@@ -1,14 +1,15 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-#include <cicadasrenderer:rect.glsl>
+#include <cicadasrenderer:squircle.glsl>
 #include <cicadasrenderer:liquid_uniform.glsl>
 #include <cicadasrenderer:screen_uniform.glsl>
 
 layout(location = 0) in vec2 vertexSize;
 layout(location = 1) in vec2 vertexCoord;
 layout(location = 2) in float vertexRadius;
-layout(location = 3) in vec4 vertexColor;
+layout(location = 3) in float vertexSquirt;
+layout(location = 4) in vec4 vertexColor;
 
 uniform sampler2D Sampler0;
 
@@ -18,7 +19,7 @@ void main() {
     vec2 center = vertexSize / 2.0;
     vec2 p = vertexCoord * vertexSize - center;
 
-    float dist = rect(-p, center - 1.0, vertexRadius);
+    float dist = squircle(-p, center - 1.0, vertexRadius, vertexSquirt);
     float alpha = 1.0 - smoothstep(-0.5, 0.5, dist);
 
     vec2 uv = gl_FragCoord.xy / screenSize;
