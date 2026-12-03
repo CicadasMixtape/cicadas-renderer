@@ -15,7 +15,7 @@ class SimpleAnimation(
     private var value = initialValue
     private var fromValue = initialValue
     private var finishValue = initialValue
-    private var finished = false
+    private var finished = true
     private val timer = Timer()
 
     override fun update(newValue: Float): Float {
