@@ -177,14 +177,15 @@ object Renderer2D : BatchRenderer() {
         width: Float,
         height: Float,
         radius: Radius = Radius.EMPTY,
-        gradient: Gradient = Gradient.EMPTY
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
     ) {
         batching.add(
             Batched.builder()
                 .matrix4f(context.matrix4f())
                 .pipeline(CicadasPipelines.TEXTURE_PIPELINE)
                 .scissorState(ScissorUtility.copyState())
-                .sampler(CustomSampler(0, texture.textureView, FilterMode.NEAREST))
+                .sampler(CustomSampler(0, texture.textureView, filterMode))
                 .slice(context.projection())
                 .vertex {
                     it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius).setColor(gradient.leftBottomColor.mul(shaderColor.current()).rgb)
@@ -205,9 +206,10 @@ object Renderer2D : BatchRenderer() {
         width: Float,
         height: Float,
         radius: Radius = Radius.EMPTY,
-        gradient: Gradient = Gradient.EMPTY
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
     ) {
-        drawRoundedTexture(context, mc.textureManager.getTexture(id), x, y, width, height, radius, gradient)
+        drawRoundedTexture(context, mc.textureManager.getTexture(id), x, y, width, height, radius, gradient, filterMode)
     }
 
     fun drawSquircle(

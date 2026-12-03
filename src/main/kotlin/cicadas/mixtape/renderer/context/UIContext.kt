@@ -124,8 +124,9 @@ open class UIContext protected constructor(
         width: Float,
         height: Float,
         radius: Radius = Radius.EMPTY,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawRoundedTexture(this, texture, x, y, width, height, radius, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawRoundedTexture(this, texture, x, y, width, height, radius, gradient, filterMode)
 
     fun drawRoundedTexture(
         id: Identifier,
@@ -134,8 +135,9 @@ open class UIContext protected constructor(
         width: Float,
         height: Float,
         radius: Radius = Radius.EMPTY,
-        gradient: Gradient = Gradient.EMPTY
-    ) = Renderer2D.drawRoundedTexture(this, id, x, y, width, height, radius, gradient)
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawRoundedTexture(this, id, x, y, width, height, radius, gradient, filterMode)
 
     fun drawSquircle(
         x: Float,
