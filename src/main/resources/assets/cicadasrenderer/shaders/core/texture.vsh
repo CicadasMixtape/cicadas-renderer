@@ -6,11 +6,13 @@
 in vec3 Position;
 in vec2 Size;
 in float Radius;
+in float Squirt;
 in vec4 Color;
 
 out vec2 vertexSize;
 out vec2 vertexCoord;
 out float vertexRadius;
+out float vertexSquirt;
 out vec4 vertexColor;
 
 void main() {
@@ -18,5 +20,6 @@ void main() {
     vertexSize = Size;
     vertexCoord = rvertexcoord(gl_VertexID);
     vertexRadius = Radius;
+    vertexSquirt = Squirt;
     vertexColor = Color;
 }

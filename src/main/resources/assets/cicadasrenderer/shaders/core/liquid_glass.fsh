@@ -1,12 +1,13 @@
 #version 330
 
-#moj_import <cicadasrenderer:rect.glsl>
+#moj_import <cicadasrenderer:squircle.glsl>
 #moj_import <cicadasrenderer:liquid_uniform.glsl>
 #moj_import <cicadasrenderer:screen_uniform.glsl>
 
 in vec2 vertexSize;
 in vec2 vertexCoord;
 in float vertexRadius;
+in float vertexSquirt;
 in vec4 vertexColor;
 
 uniform sampler2D Sampler0;
@@ -17,7 +18,7 @@ void main() {
     vec2 center = vertexSize / 2.0;
     vec2 p = vertexCoord * vertexSize - center;
 
-    float dist = rect(-p, center - 1.0, vertexRadius);
+    float dist = squircle(-p, center - 1.0, vertexRadius, vertexSquirt);
     float alpha = 1.0 - smoothstep(-0.5, 0.5, dist);
 
     vec2 uv = gl_FragCoord.xy / screenSize;

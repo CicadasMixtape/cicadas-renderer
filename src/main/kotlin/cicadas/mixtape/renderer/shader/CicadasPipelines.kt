@@ -60,15 +60,6 @@ object CicadasPipelines {
     )
 
     @JvmField
-    val SQUIRCLE_PIPELINE = RenderPipelines.register(
-        RenderPipeline.builder(CicadasSnippets.SQUIRCLE_SNIPPET)
-            .withLocation(CicadasRenderer.id("pipeline/squircle"))
-            .withFragmentShader(CicadasRenderer.id("core/squircle"))
-            .withVertexShader(CicadasRenderer.id("core/squircle"))
-            .build()
-    )
-
-    @JvmField
     val BLUR_PIPELINE = RenderPipelines.register(
         RenderPipeline.builder(CicadasSnippets.BLUR_SNIPPET)
             .withLocation(CicadasRenderer.id("pipeline/blur"))

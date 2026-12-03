@@ -42,34 +42,27 @@ object CicadasSnippets {
 
     @JvmField
     val RECT_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexFormat(CicadasFormats.RECT, VertexFormat.Mode.QUADS)
+        .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .buildSnippet()
 
     @JvmField
     val SHADOW_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexFormat(CicadasFormats.RECT, VertexFormat.Mode.QUADS)
+        .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withUniform("Shadow", UniformType.UNIFORM_BUFFER)
         .buildSnippet()
 
     @JvmField
     val TEXTURE_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexFormat(CicadasFormats.RECT, VertexFormat.Mode.QUADS)
+        .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withSampler("Sampler0")
         .buildSnippet()
 
     @JvmField
-    val SQUIRCLE_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
-        .withBlend(BlendFunction.TRANSLUCENT)
-        .withUniform("Squircle", UniformType.UNIFORM_BUFFER)
-        .buildSnippet()
-
-    @JvmField
     val BLUR_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexFormat(CicadasFormats.RECT, VertexFormat.Mode.QUADS)
+        .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withSampler("Sampler0")
         .withUniform("Screen", UniformType.UNIFORM_BUFFER)
@@ -77,7 +70,7 @@ object CicadasSnippets {
 
     @JvmField
     val LIQUID_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexFormat(CicadasFormats.RECT, VertexFormat.Mode.QUADS)
+        .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withSampler("Sampler0")
         .withUniform("Liquid", UniformType.UNIFORM_BUFFER)
