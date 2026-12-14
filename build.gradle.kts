@@ -60,8 +60,7 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${project.property("fabric_loader_version")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}")
     implementation("net.fabricmc:fabric-language-kotlin:${project.property("kotlin_language_version")}")
-
-    implementation(include("com.github.weisj:jsvg:${project.property("jsvg_version")}")!!)
+    implementation("com.github.weisj:jsvg:${project.property("jsvg_version")}")
 
     "testmodImplementation"(sourceSets["main"].output)
 }
