@@ -9,7 +9,7 @@ import com.mojang.blaze3d.vertex.VertexFormat
 
 object CicadasSnippets {
     @JvmField
-    val DEPTH_TEST_SNIPPET = RenderPipeline.builder()
+    val WITHOUT_DEPTH_SNIPPET = RenderPipeline.builder()
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
         .withDepthWrite(false)
         .withCull(false)
@@ -21,20 +21,20 @@ object CicadasSnippets {
         .buildSnippet()
 
     @JvmField
-    val POSITION_COLOR_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
+    val POSITION_COLOR_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .buildSnippet()
 
     @JvmField
-    val POSITION_TEXTURE_COLOR_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
+    val POSITION_TEXTURE_COLOR_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withSampler("Sampler0")
         .buildSnippet()
 
     @JvmField
-    val LINES_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
+    val LINES_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, VertexFormat.Mode.LINES)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withUniform("Screen", UniformType.UNIFORM_BUFFER)
@@ -47,21 +47,21 @@ object CicadasSnippets {
         .buildSnippet()
 
     @JvmField
-    val SHADOW_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
+    val SHADOW_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withUniform("Shadow", UniformType.UNIFORM_BUFFER)
         .buildSnippet()
 
     @JvmField
-    val TEXTURE_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
+    val TEXTURE_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withSampler("Sampler0")
         .buildSnippet()
 
     @JvmField
-    val BLUR_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
+    val BLUR_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withSampler("Sampler0")
@@ -69,7 +69,7 @@ object CicadasSnippets {
         .buildSnippet()
 
     @JvmField
-    val LIQUID_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
+    val LIQUID_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withSampler("Sampler0")
@@ -78,7 +78,7 @@ object CicadasSnippets {
         .buildSnippet()
 
     @JvmField
-    val MSDF_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
+    val MSDF_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withSampler("Sampler0")
@@ -86,7 +86,7 @@ object CicadasSnippets {
         .buildSnippet()
 
     @JvmField
-    val KAWASE_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET)
+    val KAWASE_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET)
         .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
         .withoutBlend()
         .withSampler("Sampler0")
