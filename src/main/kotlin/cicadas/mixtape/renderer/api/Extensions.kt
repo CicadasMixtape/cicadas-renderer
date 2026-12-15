@@ -98,7 +98,7 @@ val RenderTarget.screenSize get() = Vector2f(width.toFloat(), height.toFloat())
 
 fun RenderTarget.clearColorAndDepth() = RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(colorTexture!!, 0, depthTexture!!, 1.0)
 
-fun RenderPass.setSampler(sampler: CustomSampler) = bindTexture(sampler.name, sampler.texture, RenderSystem.getSamplerCache().getClampToEdge(sampler.filter))
+fun RenderPass.setSampler(sampler: CustomSampler) = bindTexture(sampler.name, sampler.texture, if (sampler.repeat) RenderSystem.getSamplerCache().getRepeat(sampler.filter) else RenderSystem.getSamplerCache().getClampToEdge(sampler.filter))
 
 fun RenderPass.setUniform(slice: CustomSlice) = setUniform(slice.name, slice.slice)
 

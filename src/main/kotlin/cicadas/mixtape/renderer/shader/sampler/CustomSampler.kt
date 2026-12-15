@@ -6,7 +6,8 @@ import com.mojang.blaze3d.textures.GpuTextureView
 data class CustomSampler(
     val name: String,
     val texture: GpuTextureView?,
-    val filter: FilterMode
+    val filter: FilterMode,
+    val repeat: Boolean = false
 ) {
-    constructor(index: Int, texture: GpuTextureView?, filter: FilterMode) : this("Sampler$index", texture, filter)
+    constructor(index: Int, texture: GpuTextureView?, filter: FilterMode, repeat: Boolean = false) : this("Sampler$index", texture, filter, repeat)
 }
