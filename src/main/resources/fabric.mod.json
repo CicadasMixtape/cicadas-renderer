@@ -10,7 +10,7 @@
   "icon": "assets/cicadasrenderer/icon.png",
   "environment": "*",
   "mixins": [
-    "cicadas-renderer.mixins.json"
+    "cicadasrenderer.mixins.json"
   ],
   "depends": {
     "minecraft": "${minecraft_version}",
