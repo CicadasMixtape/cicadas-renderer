@@ -9,6 +9,7 @@
 * Сквиркл
 * Жидкое стекло
 * Текст
+* Предметы
 
 ## 3D (AABB и VoxelShape)
 * Боксы
@@ -34,7 +35,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation("com.github.CicadasMixtape:cicadas-renderer:1.21.11-1.5.6")
+    modImplementation("com.github.CicadasMixtape:cicadas-renderer:1.21.11-1.5.7")
 }
 ```
 
