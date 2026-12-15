@@ -14,6 +14,7 @@ import net.minecraft.client.MouseHandler
 import net.minecraft.client.renderer.texture.AbstractTexture
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
+import net.minecraft.world.item.ItemStack
 import org.joml.Quaternionf
 import java.awt.Color
 
@@ -65,6 +66,8 @@ open class UIContext protected constructor(
     fun resetColor() = Renderer2D.resetColor()
 
     fun stack() = stack
+
+    fun pose() = stack.last()
 
     fun matrix4f() = stack.last().pose()
 
@@ -227,6 +230,14 @@ open class UIContext protected constructor(
         y: Float,
         gradient: Gradient = Gradient.EMPTY
     ) = Renderer2D.drawVector(this, id, size, x, y, gradient)
+
+    fun drawItem(
+        stack: ItemStack,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float
+    ) = Renderer2D.drawItem(this, stack, x, y, width, height)
 
     open fun update() = Renderer2D.update()
 }

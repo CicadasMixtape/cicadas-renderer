@@ -33,6 +33,24 @@ object CicadasPipelines {
     )
 
     @JvmField
+    val ITEMS_PIPELINE = RenderPipelines.register(
+        RenderPipeline.builder(CicadasSnippets.ITEMS_SNIPPET)
+            .withLocation(CicadasRenderer.id("pipeline/items"))
+            .withFragmentShader(CicadasRenderer.id("core/items"))
+            .withVertexShader(CicadasRenderer.id("core/items"))
+            .build()
+    )
+
+    @JvmField
+    val GLINT_PIPELINE = RenderPipelines.register(
+        RenderPipeline.builder(CicadasSnippets.GLINT_SNIPPET)
+            .withLocation(CicadasRenderer.id("pipeline/glint"))
+            .withFragmentShader(CicadasRenderer.id("core/position_texture_color"))
+            .withVertexShader(CicadasRenderer.id("core/position_texture_color"))
+            .build()
+    )
+
+    @JvmField
     val RECT_PIPELINE = RenderPipelines.register(
         RenderPipeline.builder(CicadasSnippets.RECT_SNIPPET)
             .withLocation(CicadasRenderer.id("pipeline/rect"))

@@ -8,7 +8,9 @@
   "client": [
     "GameRendererMixin",
     "LevelRendererMixin",
-    "accessors.BufferBuilderAccessor"
+    "accessors.BufferBuilderAccessor",
+    "accessors.ItemStackRenderStateAccessor",
+    "accessors.LayerRenderStateAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

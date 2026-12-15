@@ -41,7 +41,26 @@ object CicadasSnippets {
         .buildSnippet()
 
     @JvmField
-    val RECT_SNIPPET = RenderPipeline.builder(DEPTH_TEST_SNIPPET, PROJECTION_SNIPPET)
+    val ITEMS_SNIPPET = RenderPipeline.builder(PROJECTION_SNIPPET)
+        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, VertexFormat.Mode.QUADS)
+        .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+        .withDepthWrite(true)
+        .withSampler("Sampler0")
+        .withUniform("Lighting", UniformType.UNIFORM_BUFFER)
+        .buildSnippet()
+
+    @JvmField
+    val GLINT_SNIPPET = RenderPipeline.builder(PROJECTION_SNIPPET)
+        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+        .withBlend(BlendFunction.GLINT)
+        .withDepthTestFunction(DepthTestFunction.EQUAL_DEPTH_TEST)
+        .withDepthWrite(false)
+        .withSampler("Sampler0")
+        .buildSnippet()
+
+    @JvmField
+    val RECT_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .buildSnippet()

@@ -1,23 +1,29 @@
 package cicadas.mixtape.renderer.utility.render
 
 import cicadas.mixtape.renderer.api.addVertex
+import cicadas.mixtape.renderer.api.level
 import cicadas.mixtape.renderer.api.mainTarget
 import cicadas.mixtape.renderer.api.mc
 import cicadas.mixtape.renderer.api.mul
+import cicadas.mixtape.renderer.api.player
 import cicadas.mixtape.renderer.api.screenSize
 import cicadas.mixtape.renderer.batching.BatchRenderer
 import cicadas.mixtape.renderer.batching.Batched
 import cicadas.mixtape.renderer.context.UIContext
 import cicadas.mixtape.renderer.font.Font
+import cicadas.mixtape.renderer.mixins.accessors.ItemStackRenderStateAccessor
+import cicadas.mixtape.renderer.mixins.accessors.LayerRenderStateAccessor
 import cicadas.mixtape.renderer.objects.ui.Gradient
 import cicadas.mixtape.renderer.objects.ui.Radius
 import cicadas.mixtape.renderer.objects.ui.Squirt
 import cicadas.mixtape.renderer.pass.KawasePass
 import cicadas.mixtape.renderer.shader.CicadasPipelines
+import cicadas.mixtape.renderer.shader.data.LightingData
 import cicadas.mixtape.renderer.shader.data.LiquidData
 import cicadas.mixtape.renderer.shader.data.ScreenData
 import cicadas.mixtape.renderer.shader.data.ShadowData
 import cicadas.mixtape.renderer.shader.sampler.CustomSampler
+import cicadas.mixtape.renderer.shader.uniform.impl.LightingUniform
 import cicadas.mixtape.renderer.shader.uniform.impl.LiquidUniform
 import cicadas.mixtape.renderer.shader.uniform.impl.ScreenUniform
 import cicadas.mixtape.renderer.shader.uniform.impl.ShadowUniform
@@ -27,9 +33,20 @@ import cicadas.mixtape.renderer.utility.color.ShaderColor
 import cicadas.mixtape.renderer.utility.scissor.ScissorUtility
 import com.github.weisj.jsvg.view.FloatSize
 import com.mojang.blaze3d.textures.FilterMode
+import net.minecraft.client.model.geom.builders.UVPair
+import net.minecraft.client.renderer.entity.ItemRenderer
+import net.minecraft.client.renderer.item.ItemStackRenderState
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.texture.AbstractTexture
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
+import net.minecraft.util.ARGB
+import net.minecraft.util.RandomSource
+import net.minecraft.util.Util
+import net.minecraft.world.item.ItemDisplayContext
+import net.minecraft.world.item.ItemStack
+import org.joml.Matrix4f
+import org.joml.Vector3f
 import java.awt.Color
 
 object Renderer2D : BatchRenderer() {
@@ -355,4 +372,174 @@ object Renderer2D : BatchRenderer() {
         y: Float,
         gradient: Gradient = Gradient.EMPTY
     ) = drawVector(context, SVGManager.getTexture(id, size), x, y, gradient)
+
+    fun drawItem(
+        context: UIContext,
+        stack: ItemStack,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float
+    ) {
+        if (stack.isEmpty) {
+            return
+        }
+
+        val state = TrackingItemStackRenderState()
+        mc.itemModelResolver.updateForTopItem(state, stack, ItemDisplayContext.GUI, level, player, 0)
+
+        context.push()
+        context.move(x + width / 2f, y + height / 2f, 0f)
+        context.scale(width, -height, width)
+
+        drawLayers(context, state)
+        drawGlint(context, state)
+
+        context.pop()
+    }
+
+    fun drawLayers(
+        context: UIContext,
+        state: TrackingItemStackRenderState
+    ) {
+        val count = (state as ItemStackRenderStateAccessor).activeLayerCount
+        val layers = (state as ItemStackRenderStateAccessor).layers
+        val atlas = mc.textureManager.getTexture(state.pickParticleIcon(RandomSource.create())?.atlasLocation() ?: return)
+
+        val matrix4f = if (state.usesBlockLight()) {
+            Matrix4f()
+                .scaling(1f, -1f, 1f)
+                .rotateYXZ(1.0821041f, 3.2375858f, 0f)
+                .rotateYXZ((-Math.PI / 8f).toFloat(), (Math.PI * 3f / 4f).toFloat(), 0f)
+        } else {
+            Matrix4f()
+                .rotationY((-Math.PI / 8f).toFloat())
+                .rotateX((Math.PI * 3f / 4f).toFloat())
+        }
+
+        val diffuse0 = Vector3f(0.2f, 1f, -0.7f).normalize()
+        val diffuse1 = Vector3f(-0.2f, 1f, 0.7f).normalize()
+
+        batching.add(
+            Batched.builder()
+                .matrix4f(context.matrix4f())
+                .pipeline(CicadasPipelines.ITEMS_PIPELINE)
+                .scissorState(ScissorUtility.copyState())
+                .sampler(CustomSampler(0, atlas.textureView, FilterMode.NEAREST))
+                .slice(context.projection())
+                .slice(LightingUniform.update(
+                    LightingData(
+                        matrix4f.transformDirection(diffuse0, Vector3f()),
+                        matrix4f.transformDirection(diffuse1, Vector3f())
+                    )
+                ))
+                .vertex {
+                    var vertices = 0
+
+                    for (i in 0 until count) {
+                        context.push()
+
+                        val layer = layers[i] as LayerRenderStateAccessor
+                        val quads = layer.quads
+                        val tints = layer.tintLayers
+                        val transform = layer.transform
+
+                        transform.apply(false, context.pose())
+
+                        quads.forEach { q ->
+                            val array = floatArrayOf(1f, 1f, 1f, 1f)
+
+                            if (q.isTinted && q.tintIndex >= 0 && q.tintIndex < tints.size) {
+                                val color = tints[q.tintIndex]
+                                array[0] = ARGB.alphaFloat(color)
+                                array[1] = ARGB.redFloat(color)
+                                array[2] = ARGB.greenFloat(color)
+                                array[3] = ARGB.blueFloat(color)
+                            }
+
+                            val argb = ARGB.colorFromFloat(array[0], array[1], array[2], array[3])
+                            val vector = context.pose().transformNormal(q.direction.unitVec3f, Vector3f())
+
+                            for (i in 0 until 4) {
+                                val pos = q.position(i)
+                                val uv = q.packedUV(i)
+
+                                it.addVertex(context.matrix4f(), pos.x(), pos.y(), pos.z())
+                                    .setUv(UVPair.unpackU(uv), UVPair.unpackV(uv))
+                                    .setColor(argb)
+                                    .setNormal(vector.x, vector.y, vector.z)
+                            }
+
+                            vertices += 4
+                        }
+
+                        context.pop()
+                    }
+
+                    vertices
+                }
+                .build()
+        )
+    }
+
+    fun drawGlint(
+        context: UIContext,
+        state: TrackingItemStackRenderState
+    ) {
+        val count = (state as ItemStackRenderStateAccessor).activeLayerCount
+        val layers = (state as ItemStackRenderStateAccessor).layers
+        val glint = mc.textureManager.getTexture(ItemRenderer.ENCHANTED_GLINT_ITEM)
+
+        val ms = (Util.getMillis() * mc.options.glintSpeed().get() * 8f).toFloat()
+        val x = (ms % 110000L) / 110000f
+        val y = (ms % 30000L) / 30000f
+        val matrix = Matrix4f()
+            .translation(-x, y, 0f)
+            .rotateZ((Math.PI / 18f).toFloat())
+            .scale(0.16f)
+
+        batching.add(
+            Batched.builder()
+                .matrix4f(context.matrix4f())
+                .pipeline(CicadasPipelines.GLINT_PIPELINE)
+                .scissorState(ScissorUtility.copyState())
+                .sampler(CustomSampler(0, glint.textureView, FilterMode.LINEAR, true))
+                .slice(context.projection())
+                .vertex {
+                    var vertices = 0
+
+                    for (i in 0 until count) {
+                        context.push()
+
+                        val layer = layers[i] as LayerRenderStateAccessor
+                        val quads = layer.quads
+                        val transform = layer.transform
+
+                        if (layer.foilType == ItemStackRenderState.FoilType.NONE) {
+                            continue
+                        }
+
+                        transform.apply(false, context.pose())
+
+                        quads.forEach { q ->
+                            for (i in 0 until 4) {
+                                val pos = q.position(i)
+                                val uv = matrix.transformPosition(pos.x(), pos.y(), pos.z(), Vector3f())
+
+                                it.addVertex(context.matrix4f(), pos.x(), pos.y(), pos.z())
+                                    .setUv(uv.x, uv.y)
+                                    .setColor(-1)
+                            }
+
+                            vertices += 4
+                        }
+
+                        context.pop()
+                    }
+
+                    vertices
+                }
+                .build()
+        )
+    }
 }
