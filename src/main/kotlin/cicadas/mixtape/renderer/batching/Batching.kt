@@ -45,6 +45,8 @@ class Batching {
             it.buffer = if (mesh != null) CustomBuffer.create(mesh).also { meshes.add(mesh) } else null
         }
 
+        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mainTarget.depthTexture!!, 1.0)
+
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "batching-pass" },
             mainTarget.colorTextureView!!, OptionalInt.empty(),
