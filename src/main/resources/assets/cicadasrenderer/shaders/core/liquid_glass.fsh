@@ -4,8 +4,8 @@
 #moj_import <cicadasrenderer:liquid_uniform.glsl>
 #moj_import <cicadasrenderer:screen_uniform.glsl>
 
-in vec2 vertexSize;
 in vec2 vertexCoord;
+in vec2 vertexSize;
 in float vertexRadius;
 in float vertexSquirt;
 in vec4 vertexColor;

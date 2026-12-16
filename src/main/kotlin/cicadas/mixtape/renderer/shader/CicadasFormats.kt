@@ -16,4 +16,14 @@ object CicadasFormats {
         .add("Squirt", SQUIRT)
         .add("Color", VertexFormatElement.COLOR)
         .build()
+
+    @JvmField
+    val TEXTURE = VertexFormat.builder()
+        .add("Position", VertexFormatElement.POSITION)
+        .add("UV0", VertexFormatElement.UV0)
+        .add("Size", SIZE)
+        .add("Radius", RADIUS)
+        .add("Squirt", SQUIRT)
+        .add("Color", VertexFormatElement.COLOR)
+        .build()
 }

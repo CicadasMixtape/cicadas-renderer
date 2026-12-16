@@ -2,8 +2,8 @@
 
 #moj_import <cicadasrenderer:squircle.glsl>
 
-in vec2 vertexSize;
 in vec2 vertexCoord;
+in vec2 vertexSize;
 in float vertexRadius;
 in float vertexSquirt;
 in vec4 vertexColor;

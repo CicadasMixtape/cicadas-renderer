@@ -216,10 +216,10 @@ object Renderer2D : BatchRenderer() {
                 .sampler(CustomSampler(0, texture.textureView, filterMode))
                 .slice(context.projection())
                 .vertex {
-                    it.addVertex(context.matrix4f(), x,         y + height, width, height, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(currentColor()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(currentColor()).rgb)
-                    it.addVertex(context.matrix4f(), x + width, y,          width, height, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(currentColor()).rgb)
-                    it.addVertex(context.matrix4f(), x,         y,          width, height, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(currentColor()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y + height, width, height, 0f, 1f, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(currentColor()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, 1f, 1f, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(currentColor()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y,          width, height, 1f, 0f, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(currentColor()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y,          width, height, 0f, 0f, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(currentColor()).rgb)
                     4
                 }
                 .build()

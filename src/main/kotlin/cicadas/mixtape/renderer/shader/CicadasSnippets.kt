@@ -74,7 +74,7 @@ object CicadasSnippets {
 
     @JvmField
     val TEXTURE_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
-        .withVertexFormat(CicadasFormats.SQUIRCLE, VertexFormat.Mode.QUADS)
+        .withVertexFormat(CicadasFormats.TEXTURE, VertexFormat.Mode.QUADS)
         .withBlend(BlendFunction.TRANSLUCENT)
         .withSampler("Sampler0")
         .buildSnippet()

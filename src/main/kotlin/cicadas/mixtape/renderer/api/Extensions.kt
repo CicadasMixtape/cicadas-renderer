@@ -77,6 +77,18 @@ fun VertexConsumer.addVertex(
     squirt: Float
 ) = addVertex(matrix4f, x, y, 0f).setSize(width, height).setRadius(radius).setSquirt(squirt)
 
+fun VertexConsumer.addVertex(
+    matrix4f: Matrix4f,
+    x: Float,
+    y: Float,
+    width: Float,
+    height: Float,
+    u: Float,
+    v: Float,
+    radius: Float,
+    squirt: Float
+) = addVertex(matrix4f, x, y, 0f).setUv(u, v).setSize(width, height).setRadius(radius).setSquirt(squirt)
+
 fun VertexConsumer.addLine(
     matrix4f: Matrix4f,
     x1: Float,
