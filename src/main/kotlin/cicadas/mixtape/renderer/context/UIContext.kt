@@ -254,8 +254,10 @@ open class UIContext protected constructor(
         x: Float,
         y: Float,
         width: Float,
-        height: Float
-    ) = Renderer2D.drawHead(this, entity, x, y, width, height)
+        height: Float,
+        radius: Radius = Radius.EMPTY,
+        squirt: Squirt = Squirt.EMPTY
+    ) = Renderer2D.drawHead(this, entity, x, y, width, height, radius, squirt)
 
     open fun update() = Renderer2D.update()
 }
