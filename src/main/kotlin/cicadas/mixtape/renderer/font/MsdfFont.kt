@@ -51,15 +51,16 @@ class MsdfFont private constructor(
             }
 
             val glyph = glyphs[code]
-            val current = if (style.isEmpty) {
+            val textColor = style.color
+            val currentColor = if (style.isEmpty || textColor == null) {
                 color
             } else {
-                Color(style.color?.value ?: color.rgb)
+                Color(textColor.value)
             }
 
             if (glyph == null) return@accept true
 
-            offsetX += glyph.apply(builder, matrix4f, size, offsetX, offsetY, current) + getThickness(size)
+            offsetX += glyph.apply(builder, matrix4f, size, offsetX, offsetY, currentColor) + getThickness(size)
             count += 4
 
             true
