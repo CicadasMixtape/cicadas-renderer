@@ -22,6 +22,10 @@ import net.fabricmc.api.ModInitializer
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
+import net.minecraft.world.effect.MobEffectInstance
+import net.minecraft.world.effect.MobEffects
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.EntityHitResult
 import net.minecraft.world.phys.HitResult
@@ -72,6 +76,11 @@ object Testmod : ModInitializer {
         x += 125f
         context.drawVector(id("vector/cloud.svg"), FloatSize(100f, 100f), x, 25f)
         context.drawVector(id("vector/cloud.svg"), FloatSize(50f, 50f), x, 150f)
+
+        x += 125f
+        context.drawItem(ItemStack(Items.ENCHANTED_GOLDEN_APPLE), x, 25f, 100f, 100f)
+        context.drawEffect(MobEffectInstance(MobEffects.BLINDNESS), x, 150f, 100f, 100f)
+        context.drawHead(mc.player!!, x, 275f, 100f, 100f, Radius.All(15f), Squirt.All(7.5f))
     }
 
     private fun onRender3D(context: LevelContext) {
