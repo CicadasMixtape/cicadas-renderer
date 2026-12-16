@@ -1,3 +1,5 @@
+@file:Suppress("unchecked_cast", "cast_never_succeeds")
+
 package cicadas.mixtape.renderer.utility.render
 
 import cicadas.mixtape.renderer.api.addVertex
@@ -13,6 +15,7 @@ import cicadas.mixtape.renderer.context.UIContext
 import cicadas.mixtape.renderer.font.Font
 import cicadas.mixtape.renderer.mixins.accessors.ItemStackRenderStateAccessor
 import cicadas.mixtape.renderer.mixins.accessors.LayerRenderStateAccessor
+import cicadas.mixtape.renderer.mixins.accessors.ModelPartAccessor
 import cicadas.mixtape.renderer.objects.ui.Gradient
 import cicadas.mixtape.renderer.objects.ui.Radius
 import cicadas.mixtape.renderer.objects.ui.Squirt
@@ -35,19 +38,25 @@ import com.github.weisj.jsvg.view.FloatSize
 import com.mojang.blaze3d.textures.FilterMode
 import net.minecraft.client.model.geom.builders.UVPair
 import net.minecraft.client.renderer.entity.ItemRenderer
+import net.minecraft.client.renderer.entity.LivingEntityRenderer
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.texture.AbstractTexture
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
 import net.minecraft.util.RandomSource
 import net.minecraft.util.Util
+import net.minecraft.world.effect.MobEffectInstance
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
 import org.joml.Matrix4f
 import org.joml.Vector3f
 import java.awt.Color
+import kotlin.jvm.optionals.getOrElse
 
 object Renderer2D : BatchRenderer() {
     private val shaderColor = ShaderColor()
@@ -535,6 +544,86 @@ object Renderer2D : BatchRenderer() {
                         }
 
                         context.pop()
+                    }
+
+                    vertices
+                }
+                .build()
+        )
+    }
+
+    fun drawEffect(
+        context: UIContext,
+        instance: MobEffectInstance,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float
+    ) {
+        val sprite = instance.effect.unwrapKey()
+            .map { it.identifier() }
+            .map { it.withPrefix("textures/mob_effect/").withSuffix(".png") }
+            .getOrElse { MissingTextureAtlasSprite.getLocation() }
+
+        drawTexture(context, sprite, x, y, width, height, Gradient.EMPTY)
+    }
+
+    fun drawHead(
+        context: UIContext,
+        entity: LivingEntity,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float
+    ) {
+        val renderer = mc.entityRenderDispatcher.getRenderer(entity) as LivingEntityRenderer<LivingEntity, LivingEntityRenderState, *>
+        val state = renderer.createRenderState()
+        renderer.extractRenderState(entity, state, 1f)
+
+        val texture = mc.textureManager.getTexture(renderer.getTextureLocation(state))
+        val model = renderer.model
+        val root = model.root() as ModelPartAccessor
+        val part = (root.children["head"] ?: root.children["cube"] ?: root.children["body"] ?: model.root()) as ModelPartAccessor
+        val cubes = part.cubes
+
+        if (cubes.isEmpty()) {
+            return
+        }
+
+        batching.add(
+            Batched.builder()
+                .matrix4f(context.matrix4f())
+                .pipeline(CicadasPipelines.POSITION_TEXTURE_COLOR_PIPELINE)
+                .scissorState(ScissorUtility.copyState())
+                .sampler(CustomSampler(0, texture.textureView, FilterMode.NEAREST))
+                .slice(context.projection())
+                .vertex {
+                    var vertices = 0
+                    val head = cubes.first()
+
+                    cubes.forEach { cube ->
+                        val polygon = cube.polygons.firstOrNull { p -> p.normal.z() < -0.5f } ?: return@forEach
+                        val u0 = polygon.vertices[1].u
+                        val v0 = polygon.vertices[1].v
+                        val u1 = polygon.vertices[3].u
+                        val v1 = polygon.vertices[3].v
+
+                        val deltaX = (cube.minX - head.minX) / (head.maxX - head.minX)
+                        val deltaY = (cube.minY - head.minY) / (head.maxY - head.minY)
+                        val deltaW = (cube.maxX - cube.minX) / (head.maxX - head.minX)
+                        val deltaH = (cube.maxY - cube.minY) / (head.maxY - head.minY)
+
+                        val x = x + deltaX * width
+                        val y = y + deltaY * height
+                        val width = deltaW * width
+                        val height = deltaH * height
+
+                        it.addVertex(context.matrix4f(), x,         y + height, 0f).setUv(u0, v1).setColor(Color.WHITE.mul(currentColor()).rgb)
+                        it.addVertex(context.matrix4f(), x + width, y + height, 0f).setUv(u1, v1).setColor(Color.WHITE.mul(currentColor()).rgb)
+                        it.addVertex(context.matrix4f(), x + width, y,          0f).setUv(u1, v0).setColor(Color.WHITE.mul(currentColor()).rgb)
+                        it.addVertex(context.matrix4f(), x,         y,          0f).setUv(u0, v0).setColor(Color.WHITE.mul(currentColor()).rgb)
+
+                        vertices += 4
                     }
 
                     vertices

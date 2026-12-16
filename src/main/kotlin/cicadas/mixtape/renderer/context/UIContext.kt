@@ -14,6 +14,8 @@ import net.minecraft.client.MouseHandler
 import net.minecraft.client.renderer.texture.AbstractTexture
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
+import net.minecraft.world.effect.MobEffectInstance
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 import org.joml.Quaternionf
 import java.awt.Color
@@ -238,6 +240,22 @@ open class UIContext protected constructor(
         width: Float,
         height: Float
     ) = Renderer2D.drawItem(this, stack, x, y, width, height)
+
+    fun drawEffect(
+        instance: MobEffectInstance,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float
+    ) = Renderer2D.drawEffect(this, instance, x, y, width, height)
+
+    fun drawHead(
+        entity: LivingEntity,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float
+    ) = Renderer2D.drawHead(this, entity, x, y, width, height)
 
     open fun update() = Renderer2D.update()
 }

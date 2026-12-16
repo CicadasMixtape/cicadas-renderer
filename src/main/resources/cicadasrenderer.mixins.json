@@ -10,7 +10,8 @@
     "LevelRendererMixin",
     "accessors.BufferBuilderAccessor",
     "accessors.ItemStackRenderStateAccessor",
-    "accessors.LayerRenderStateAccessor"
+    "accessors.LayerRenderStateAccessor",
+    "accessors.ModelPartAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
