@@ -6,5 +6,5 @@ import com.mojang.blaze3d.buffers.Std140SizeCalculator
 
 object KawaseUniform : CustomUniform<KawaseData>(
     "Kawase",
-    Std140SizeCalculator().putFloat().putVec2().get()
+    Std140SizeCalculator().putVec2().putFloat().putFloat().get()
 )

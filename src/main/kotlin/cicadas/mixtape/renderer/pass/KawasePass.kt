@@ -48,7 +48,13 @@ object KawasePass {
         src: RenderTarget,
         dst: RenderTarget
     ) {
-        val kawaseUniform = KawaseUniform.update(KawaseData(5f, Vector2f(0.5f / src.width, 0.5f / src.height)))
+        val kawaseUniform = KawaseUniform.update(
+            KawaseData(
+                Vector2f(0.5f / src.width, 0.5f / src.height),
+                5f,
+                if (pipeline == CicadasPipelines.KAWASE_UP_PIPELINE && dst == targets.first()) 1.5f else 1f
+            )
+        )
 
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "kawase-pass" },
