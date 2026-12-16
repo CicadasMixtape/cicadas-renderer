@@ -633,6 +633,8 @@ object Renderer2D : BatchRenderer() {
                         val y = y + deltaY * height
                         val width = deltaW * width
                         val height = deltaH * height
+                        val radius = if (cube == head) Radius.EMPTY else radius
+                        val squirt = if (cube == head) Squirt.EMPTY else squirt
 
                         it.addVertex(context.matrix4f(), x,         y + height, width, height, u0, v1, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(currentColor()).rgb)
                         it.addVertex(context.matrix4f(), x + width, y + height, width, height, u1, v1, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(currentColor()).rgb)
