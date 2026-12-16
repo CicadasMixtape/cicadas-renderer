@@ -36,6 +36,7 @@ import cicadas.mixtape.renderer.utility.color.ShaderColor
 import cicadas.mixtape.renderer.utility.scissor.ScissorUtility
 import com.github.weisj.jsvg.view.FloatSize
 import com.mojang.blaze3d.textures.FilterMode
+import net.minecraft.client.model.geom.ModelPart
 import net.minecraft.client.model.geom.builders.UVPair
 import net.minecraft.client.renderer.entity.ItemRenderer
 import net.minecraft.client.renderer.entity.LivingEntityRenderer
@@ -583,10 +584,21 @@ object Renderer2D : BatchRenderer() {
         val texture = mc.textureManager.getTexture(renderer.getTextureLocation(state))
         val model = renderer.model
         val root = model.root() as ModelPartAccessor
-        val part = (root.children["head"] ?: root.children["cube"] ?: root.children["body"] ?: model.root()) as ModelPartAccessor
-        val cubes = part.cubes
 
-        if (cubes.isEmpty()) {
+        val headPart = root.children["head"] ?: root.children["cube"] ?: model.root()
+        val childrenParts = (headPart as ModelPartAccessor).children.values
+        val allParts = arrayListOf<ModelPart>()
+        val triples = arrayListOf<Triple<ModelPart.Cube, Float, Float>>()
+
+        allParts.add(headPart)
+        allParts.addAll(childrenParts)
+        allParts.forEach { part ->
+            (part as ModelPartAccessor).cubes.forEach { cube ->
+                triples.add(Triple(cube, part.x, part.y))
+            }
+        }
+
+        if (triples.isEmpty()) {
             return
         }
 
@@ -599,19 +611,21 @@ object Renderer2D : BatchRenderer() {
                 .slice(context.projection())
                 .vertex {
                     var vertices = 0
-                    val head = cubes.first()
+                    val head = headPart.cubes.first()
+                    val headW = head.maxX - head.minX
+                    val headH = head.maxY - head.minY
 
-                    cubes.forEach { cube ->
+                    triples.forEach { (cube, offsetX, offsetY) ->
                         val polygon = cube.polygons.firstOrNull { p -> p.normal.z() < -0.5f } ?: return@forEach
                         val u0 = polygon.vertices[1].u
                         val v0 = polygon.vertices[1].v
                         val u1 = polygon.vertices[3].u
                         val v1 = polygon.vertices[3].v
 
-                        val deltaX = (cube.minX - head.minX) / (head.maxX - head.minX)
-                        val deltaY = (cube.minY - head.minY) / (head.maxY - head.minY)
-                        val deltaW = (cube.maxX - cube.minX) / (head.maxX - head.minX)
-                        val deltaH = (cube.maxY - cube.minY) / (head.maxY - head.minY)
+                        val deltaX = (cube.minX + offsetX - head.minX) / headW
+                        val deltaY = (cube.minY + offsetY - head.minY) / headH
+                        val deltaW = (cube.maxX - cube.minX) / headW
+                        val deltaH = (cube.maxY - cube.minY) / headH
 
                         val x = x + deltaX * width
                         val y = y + deltaY * height
