@@ -9,6 +9,7 @@
   "license": "All-Rights-Reserved",
   "icon": "assets/cicadasrenderer/icon.png",
   "environment": "*",
+  "accesswidener": "cicadasrenderer.accesswidener",
   "mixins": [
     "cicadasrenderer.mixins.json"
   ],

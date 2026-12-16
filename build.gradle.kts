@@ -43,6 +43,8 @@ loom {
             sourceSet.set("testmod")
         }
     }
+
+    accessWidenerPath = file("src/main/resources/cicadasrenderer.accesswidener")
 }
 
 dependencies {
