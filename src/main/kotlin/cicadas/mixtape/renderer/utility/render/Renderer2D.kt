@@ -1,5 +1,4 @@
 @file:Suppress("unchecked_cast", "cast_never_succeeds")
-
 package cicadas.mixtape.renderer.utility.render
 
 import cicadas.mixtape.renderer.api.addVertex
@@ -577,7 +576,8 @@ object Renderer2D : BatchRenderer() {
         width: Float,
         height: Float,
         radius: Radius = Radius.EMPTY,
-        squirt: Squirt = Squirt.EMPTY
+        gradient: Gradient = Gradient.EMPTY,
+        squirt: Squirt = Squirt.EMPTY,
     ) {
         val renderer = mc.entityRenderDispatcher.getRenderer(entity) as LivingEntityRenderer<LivingEntity, LivingEntityRenderState, *>
         val state = renderer.createRenderState()
@@ -634,10 +634,10 @@ object Renderer2D : BatchRenderer() {
                         val width = deltaW * width
                         val height = deltaH * height
 
-                        it.addVertex(context.matrix4f(), x,         y + height, width, height, u0, v1, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(Color.WHITE.mul(currentColor()).rgb)
-                        it.addVertex(context.matrix4f(), x + width, y + height, width, height, u1, v1, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(Color.WHITE.mul(currentColor()).rgb)
-                        it.addVertex(context.matrix4f(), x + width, y,          width, height, u1, v0, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(Color.WHITE.mul(currentColor()).rgb)
-                        it.addVertex(context.matrix4f(), x,         y,          width, height, u0, v0, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(Color.WHITE.mul(currentColor()).rgb)
+                        it.addVertex(context.matrix4f(), x,         y + height, width, height, u0, v1, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(currentColor()).rgb)
+                        it.addVertex(context.matrix4f(), x + width, y + height, width, height, u1, v1, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(currentColor()).rgb)
+                        it.addVertex(context.matrix4f(), x + width, y,          width, height, u1, v0, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(currentColor()).rgb)
+                        it.addVertex(context.matrix4f(), x,         y,          width, height, u0, v0, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(currentColor()).rgb)
 
                         vertices += 4
                     }

@@ -256,8 +256,9 @@ open class UIContext protected constructor(
         width: Float,
         height: Float,
         radius: Radius = Radius.EMPTY,
+        gradient: Gradient = Gradient.EMPTY,
         squirt: Squirt = Squirt.EMPTY
-    ) = Renderer2D.drawHead(this, entity, x, y, width, height, radius, squirt)
+    ) = Renderer2D.drawHead(this, entity, x, y, width, height, radius, gradient, squirt)
 
     open fun update() = Renderer2D.update()
 }
