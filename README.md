@@ -37,7 +37,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation("com.github.CicadasMixtape:cicadas-renderer:1.21.11-1.5.9")
+    modImplementation("com.github.CicadasMixtape:cicadas-renderer:1.21.11-1.6")
 }
 ```
 
