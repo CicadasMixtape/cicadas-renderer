@@ -80,7 +80,7 @@ object Testmod : ModInitializer {
         x += 125f
         context.drawItem(ItemStack(Items.ENCHANTED_GOLDEN_APPLE), x, 25f, 100f, 100f)
         context.drawEffect(MobEffectInstance(MobEffects.BLINDNESS), x, 150f, 100f, 100f)
-        context.drawHead(mc.player!!, x, 275f, 100f, 100f, Radius.All(15f), Squirt.All(7.5f))
+        context.drawHead(mc.player!!, x, 275f, 100f, 100f, Radius.All(15f), Gradient.EMPTY, Squirt.All(7.5f))
     }
 
     private fun onRender3D(context: LevelContext) {

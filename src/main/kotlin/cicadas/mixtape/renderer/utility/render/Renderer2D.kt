@@ -446,27 +446,31 @@ object Renderer2D : BatchRenderer() {
                     var vertices = 0
 
                     for (i in 0 until count) {
-                        context.push()
-
                         val layer = layers[i] as LayerRenderStateAccessor
                         val quads = layer.quads
                         val tints = layer.tintLayers
                         val transform = layer.transform
 
+                        context.push()
+
                         transform.apply(false, context.pose())
 
                         quads.forEach { q ->
-                            val array = floatArrayOf(1f, 1f, 1f, 1f)
+                            var red = 255
+                            var green = 255
+                            var blue = 255
+                            var alpha = 255
 
                             if (q.isTinted && q.tintIndex >= 0 && q.tintIndex < tints.size) {
                                 val color = tints[q.tintIndex]
-                                array[0] = ARGB.alphaFloat(color)
-                                array[1] = ARGB.redFloat(color)
-                                array[2] = ARGB.greenFloat(color)
-                                array[3] = ARGB.blueFloat(color)
+                                red = ARGB.red(color)
+                                green = ARGB.green(color)
+                                blue = ARGB.blue(color)
+                                alpha = ARGB.alpha(color)
                             }
 
-                            val argb = ARGB.colorFromFloat(array[0], array[1], array[2], array[3])
+                            val color = Color(red, green, blue, alpha).mul(currentColor())
+                            val argb = ARGB.color(color.alpha, color.red, color.green, color.blue)
                             val vector = context.pose().transformNormal(q.direction.unitVec3f, Vector3f())
 
                             for (i in 0 until 4) {
@@ -499,6 +503,10 @@ object Renderer2D : BatchRenderer() {
         val layers = (state as ItemStackRenderStateAccessor).layers
         val glint = mc.textureManager.getTexture(ItemRenderer.ENCHANTED_GLINT_ITEM)
 
+        if (layers.all { (it as LayerRenderStateAccessor).foilType == ItemStackRenderState.FoilType.NONE }) {
+            return
+        }
+
         val ms = (Util.getMillis() * mc.options.glintSpeed().get() * 8f).toFloat()
         val x = (ms % 110000L) / 110000f
         val y = (ms % 30000L) / 30000f
@@ -518,8 +526,6 @@ object Renderer2D : BatchRenderer() {
                     var vertices = 0
 
                     for (i in 0 until count) {
-                        context.push()
-
                         val layer = layers[i] as LayerRenderStateAccessor
                         val quads = layer.quads
                         val transform = layer.transform
@@ -527,6 +533,8 @@ object Renderer2D : BatchRenderer() {
                         if (layer.foilType == ItemStackRenderState.FoilType.NONE) {
                             continue
                         }
+
+                        context.push()
 
                         transform.apply(false, context.pose())
 
