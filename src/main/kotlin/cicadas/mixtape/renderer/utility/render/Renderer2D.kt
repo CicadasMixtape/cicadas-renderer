@@ -593,18 +593,18 @@ object Renderer2D : BatchRenderer() {
 
         val texture = mc.textureManager.getTexture(renderer.getTextureLocation(state))
         val model = renderer.model
-        val root = model.root() as ModelPartAccessor
 
-        val headPart = root.children["head"] ?: root.children["cube"] ?: model.root()
+        val rootPart = model.root() as ModelPartAccessor
+        val headPart = rootPart.children["head"] ?: rootPart.children["cube"] ?: model.root()
         val childrenParts = (headPart as ModelPartAccessor).children.values
         val allParts = arrayListOf<ModelPart>()
         val triples = arrayListOf<Triple<ModelPart.Cube, Float, Float>>()
 
         allParts.add(headPart)
         allParts.addAll(childrenParts)
-        allParts.forEach { part ->
-            (part as ModelPartAccessor).cubes.forEach { cube ->
-                triples.add(Triple(cube, part.x, part.y))
+        allParts.forEach {
+            (it as ModelPartAccessor).cubes.forEach { cube ->
+                triples.add(Triple(cube, it.x, it.y))
             }
         }
 
@@ -621,9 +621,10 @@ object Renderer2D : BatchRenderer() {
                 .slice(context.projection())
                 .vertex {
                     var vertices = 0
-                    val head = headPart.cubes.first()
-                    val headW = head.maxX - head.minX
-                    val headH = head.maxY - head.minY
+                    val headCube = headPart.cubes.first()
+                    val headTriple = triples.first()
+                    val headW = headCube.maxX - headCube.minX
+                    val headH = headCube.maxY - headCube.minY
 
                     triples.forEach { (cube, offsetX, offsetY) ->
                         val polygon = cube.polygons.firstOrNull { p -> p.normal.z() < -0.5f } ?: return@forEach
@@ -632,8 +633,10 @@ object Renderer2D : BatchRenderer() {
                         val u1 = polygon.vertices[3].u
                         val v1 = polygon.vertices[3].v
 
-                        val deltaX = (cube.minX + offsetX - head.minX) / headW
-                        val deltaY = (cube.minY + offsetY - head.minY) / headH
+                        val offsetX = offsetX - headTriple.second
+                        val offsetY = offsetY - headTriple.third
+                        val deltaX = (cube.minX + offsetX - headCube.minX) / headW
+                        val deltaY = (cube.minY + offsetY - headCube.minY) / headH
                         val deltaW = (cube.maxX - cube.minX) / headW
                         val deltaH = (cube.maxY - cube.minY) / headH
 
@@ -641,8 +644,8 @@ object Renderer2D : BatchRenderer() {
                         val y = y + deltaY * height
                         val width = deltaW * width
                         val height = deltaH * height
-                        val radius = if (cube == head) radius else Radius.EMPTY
-                        val squirt = if (cube == head) squirt else Squirt.EMPTY
+                        val radius = if (cube == headCube) radius else Radius.EMPTY
+                        val squirt = if (cube == headCube) squirt else Squirt.EMPTY
 
                         it.addVertex(context.matrix4f(), x,         y + height, width, height, u0, v1, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(currentColor()).rgb)
                         it.addVertex(context.matrix4f(), x + width, y + height, width, height, u1, v1, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(currentColor()).rgb)
