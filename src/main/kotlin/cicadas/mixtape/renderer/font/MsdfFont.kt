@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 import net.minecraft.client.renderer.texture.AbstractTexture
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
+import net.minecraft.util.ARGB
 import org.joml.Matrix4f
 import java.awt.Color
 
@@ -55,7 +56,10 @@ class MsdfFont private constructor(
             val currentColor = if (style.isEmpty || textColor == null) {
                 color
             } else {
-                Color(textColor.value)
+                val r = ARGB.red(textColor.value)
+                val g = ARGB.green(textColor.value)
+                val b = ARGB.blue(textColor.value)
+                Color(r, g, b, color.alpha)
             }
 
             if (glyph == null) return@accept true
