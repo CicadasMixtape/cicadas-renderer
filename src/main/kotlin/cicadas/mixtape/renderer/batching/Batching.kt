@@ -25,7 +25,7 @@ class Batching {
             count += customFormat.indexCount(it(batchBuilder.builder()))
         }
 
-        if (last != null && last.match(batched, batchBuilder)) {
+        if (last?.match(batched, batchBuilder) == true) {
             last.count += count
         } else {
             batches.add(Batch(batched, batchBuilder, batchBuilder.count, count))
