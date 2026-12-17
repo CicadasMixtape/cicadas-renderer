@@ -545,7 +545,7 @@ object Renderer2D : BatchRenderer() {
 
                                 it.addVertex(context.matrix4f(), pos.x(), pos.y(), pos.z())
                                     .setUv(uv.x, uv.y)
-                                    .setColor(-1)
+                                    .setColor(currentColor().rgb)
                             }
 
                             vertices += 4
