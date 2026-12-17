@@ -51,9 +51,9 @@ object CicadasSnippets {
         .buildSnippet()
 
     @JvmField
-    val GLINT_SNIPPET = RenderPipeline.builder(PROJECTION_SNIPPET)
+    val GLINT_SNIPPET = RenderPipeline.builder(WITHOUT_DEPTH_SNIPPET, PROJECTION_SNIPPET)
         .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
-        .withBlend(BlendFunction.GLINT)
+        .withBlend(BlendFunction.LIGHTNING)
         .withDepthTestFunction(DepthTestFunction.EQUAL_DEPTH_TEST)
         .withDepthWrite(false)
         .withSampler("Sampler0")
