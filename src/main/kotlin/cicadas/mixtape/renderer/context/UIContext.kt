@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.world.effect.MobEffectInstance
-import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import org.joml.Quaternionf
 import java.awt.Color
@@ -238,27 +238,31 @@ open class UIContext protected constructor(
         x: Float,
         y: Float,
         width: Float,
-        height: Float
-    ) = Renderer2D.drawItem(this, stack, x, y, width, height)
+        height: Float,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawItem(this, stack, x, y, width, height, filterMode)
 
     fun drawEffect(
         instance: MobEffectInstance,
         x: Float,
         y: Float,
         width: Float,
-        height: Float
-    ) = Renderer2D.drawEffect(this, instance, x, y, width, height)
+        height: Float,
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawEffect(this, instance, x, y, width, height, gradient, filterMode)
 
-    fun drawHead(
-        entity: LivingEntity,
+    fun drawAvatar(
+        player: Player,
         x: Float,
         y: Float,
         width: Float,
         height: Float,
         radius: Radius = Radius.EMPTY,
         gradient: Gradient = Gradient.EMPTY,
-        squirt: Squirt = Squirt.EMPTY
-    ) = Renderer2D.drawHead(this, entity, x, y, width, height, radius, gradient, squirt)
+        squirt: Squirt = Squirt.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
+    ) = Renderer2D.drawAvatar(this, player, x, y, width, height, radius, gradient, squirt, filterMode)
 
     open fun update() = Renderer2D.update()
 }

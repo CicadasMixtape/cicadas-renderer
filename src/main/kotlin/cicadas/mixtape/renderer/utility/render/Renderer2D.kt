@@ -1,4 +1,5 @@
 @file:Suppress("unchecked_cast", "cast_never_succeeds")
+
 package cicadas.mixtape.renderer.utility.render
 
 import cicadas.mixtape.renderer.api.addVertex
@@ -12,9 +13,6 @@ import cicadas.mixtape.renderer.batching.BatchRenderer
 import cicadas.mixtape.renderer.batching.Batched
 import cicadas.mixtape.renderer.context.UIContext
 import cicadas.mixtape.renderer.font.Font
-import cicadas.mixtape.renderer.mixins.accessors.ItemStackRenderStateAccessor
-import cicadas.mixtape.renderer.mixins.accessors.LayerRenderStateAccessor
-import cicadas.mixtape.renderer.mixins.accessors.ModelPartAccessor
 import cicadas.mixtape.renderer.objects.ui.Gradient
 import cicadas.mixtape.renderer.objects.ui.Radius
 import cicadas.mixtape.renderer.objects.ui.Squirt
@@ -35,11 +33,9 @@ import cicadas.mixtape.renderer.utility.color.ShaderColor
 import cicadas.mixtape.renderer.utility.scissor.ScissorUtility
 import com.github.weisj.jsvg.view.FloatSize
 import com.mojang.blaze3d.textures.FilterMode
-import net.minecraft.client.model.geom.ModelPart
 import net.minecraft.client.model.geom.builders.UVPair
+import net.minecraft.client.player.AbstractClientPlayer
 import net.minecraft.client.renderer.entity.ItemRenderer
-import net.minecraft.client.renderer.entity.LivingEntityRenderer
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState
 import net.minecraft.client.renderer.texture.AbstractTexture
@@ -50,7 +46,7 @@ import net.minecraft.util.ARGB
 import net.minecraft.util.RandomSource
 import net.minecraft.util.Util
 import net.minecraft.world.effect.MobEffectInstance
-import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
 import org.joml.Matrix4f
@@ -388,7 +384,8 @@ object Renderer2D : BatchRenderer() {
         x: Float,
         y: Float,
         width: Float,
-        height: Float
+        height: Float,
+        filterMode: FilterMode = FilterMode.NEAREST
     ) {
         if (stack.isEmpty) {
             return
@@ -401,18 +398,19 @@ object Renderer2D : BatchRenderer() {
         context.move(x + width / 2f, y + height / 2f, 0f)
         context.scale(width, -height, width)
 
-        drawLayers(context, state)
-        drawGlint(context, state)
+        drawLayers(context, state, filterMode)
+        drawGlint(context, state, filterMode)
 
         context.pop()
     }
 
     fun drawLayers(
         context: UIContext,
-        state: TrackingItemStackRenderState
+        state: TrackingItemStackRenderState,
+        filterMode: FilterMode
     ) {
-        val count = (state as ItemStackRenderStateAccessor).activeLayerCount
-        val layers = (state as ItemStackRenderStateAccessor).layers
+        val count = state.activeLayerCount
+        val layers = state.layers
         val atlas = mc.textureManager.getTexture(state.pickParticleIcon(RandomSource.create())?.atlasLocation() ?: return)
 
         val matrix4f = if (state.usesBlockLight()) {
@@ -434,7 +432,7 @@ object Renderer2D : BatchRenderer() {
                 .matrix4f(context.matrix4f())
                 .pipeline(CicadasPipelines.ITEMS_PIPELINE)
                 .scissorState(ScissorUtility.copyState())
-                .sampler(CustomSampler(0, atlas.textureView, FilterMode.NEAREST))
+                .sampler(CustomSampler(0, atlas.textureView, filterMode))
                 .slice(context.projection())
                 .slice(LightingUniform.update(
                     LightingData(
@@ -446,7 +444,7 @@ object Renderer2D : BatchRenderer() {
                     var vertices = 0
 
                     for (i in 0 until count) {
-                        val layer = layers[i] as LayerRenderStateAccessor
+                        val layer = layers[i]
                         val quads = layer.quads
                         val tints = layer.tintLayers
                         val transform = layer.transform
@@ -470,7 +468,6 @@ object Renderer2D : BatchRenderer() {
                             }
 
                             val color = Color(red, green, blue, alpha).mul(currentColor())
-                            val argb = ARGB.color(color.alpha, color.red, color.green, color.blue)
                             val vector = context.pose().transformNormal(q.direction.unitVec3f, Vector3f())
 
                             for (i in 0 until 4) {
@@ -479,7 +476,7 @@ object Renderer2D : BatchRenderer() {
 
                                 it.addVertex(context.matrix4f(), pos.x(), pos.y(), pos.z())
                                     .setUv(UVPair.unpackU(uv), UVPair.unpackV(uv))
-                                    .setColor(argb)
+                                    .setColor(color.rgb)
                                     .setNormal(vector.x, vector.y, vector.z)
                             }
 
@@ -497,13 +494,14 @@ object Renderer2D : BatchRenderer() {
 
     fun drawGlint(
         context: UIContext,
-        state: TrackingItemStackRenderState
+        state: TrackingItemStackRenderState,
+        filterMode: FilterMode
     ) {
-        val count = (state as ItemStackRenderStateAccessor).activeLayerCount
-        val layers = (state as ItemStackRenderStateAccessor).layers
+        val count = state.activeLayerCount
+        val layers = state.layers
         val glint = mc.textureManager.getTexture(ItemRenderer.ENCHANTED_GLINT_ITEM)
 
-        if (layers.all { (it as LayerRenderStateAccessor).foilType == ItemStackRenderState.FoilType.NONE }) {
+        if (layers.all { it.foilType == ItemStackRenderState.FoilType.NONE }) {
             return
         }
 
@@ -520,13 +518,13 @@ object Renderer2D : BatchRenderer() {
                 .matrix4f(context.matrix4f())
                 .pipeline(CicadasPipelines.GLINT_PIPELINE)
                 .scissorState(ScissorUtility.copyState())
-                .sampler(CustomSampler(0, glint.textureView, FilterMode.LINEAR, true))
+                .sampler(CustomSampler(0, glint.textureView, filterMode, true))
                 .slice(context.projection())
                 .vertex {
                     var vertices = 0
 
                     for (i in 0 until count) {
-                        val layer = layers[i] as LayerRenderStateAccessor
+                        val layer = layers[i]
                         val quads = layer.quads
                         val transform = layer.transform
 
@@ -566,19 +564,21 @@ object Renderer2D : BatchRenderer() {
         x: Float,
         y: Float,
         width: Float,
-        height: Float
+        height: Float,
+        gradient: Gradient = Gradient.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
     ) {
         val sprite = instance.effect.unwrapKey()
             .map { it.identifier() }
             .map { it.withPrefix("textures/mob_effect/").withSuffix(".png") }
             .getOrElse { MissingTextureAtlasSprite.getLocation() }
 
-        drawTexture(context, sprite, x, y, width, height, Gradient.EMPTY)
+        drawTexture(context, sprite, x, y, width, height, gradient, filterMode)
     }
 
-    fun drawHead(
+    fun drawAvatar(
         context: UIContext,
-        entity: LivingEntity,
+        player: Player,
         x: Float,
         y: Float,
         width: Float,
@@ -586,76 +586,25 @@ object Renderer2D : BatchRenderer() {
         radius: Radius = Radius.EMPTY,
         gradient: Gradient = Gradient.EMPTY,
         squirt: Squirt = Squirt.EMPTY,
+        filterMode: FilterMode = FilterMode.NEAREST
     ) {
-        val renderer = mc.entityRenderDispatcher.getRenderer(entity) as LivingEntityRenderer<LivingEntity, LivingEntityRenderState, *>
-        val state = renderer.createRenderState()
-        renderer.extractRenderState(entity, state, 1f)
-
-        val texture = mc.textureManager.getTexture(renderer.getTextureLocation(state))
-        val model = renderer.model
-
-        val rootPart = model.root() as ModelPartAccessor
-        val headPart = rootPart.children["head"] ?: rootPart.children["cube"] ?: model.root()
-        val childrenParts = (headPart as ModelPartAccessor).children.values
-        val allParts = arrayListOf<ModelPart>()
-        val triples = arrayListOf<Triple<ModelPart.Cube, Float, Float>>()
-
-        allParts.add(headPart)
-        allParts.addAll(childrenParts)
-        allParts.forEach {
-            (it as ModelPartAccessor).cubes.forEach { cube ->
-                triples.add(Triple(cube, it.x, it.y))
-            }
-        }
-
-        if (triples.isEmpty()) {
-            return
-        }
+        val asset = (player as AbstractClientPlayer).skin.body
+        val id = asset.texturePath()
+        val texture = mc.textureManager.getTexture(id)
 
         batching.add(
             Batched.builder()
                 .matrix4f(context.matrix4f())
                 .pipeline(CicadasPipelines.TEXTURE_PIPELINE)
                 .scissorState(ScissorUtility.copyState())
-                .sampler(CustomSampler(0, texture.textureView, FilterMode.NEAREST))
+                .sampler(CustomSampler(0, texture.textureView, filterMode))
                 .slice(context.projection())
                 .vertex {
-                    var vertices = 0
-                    val headCube = headPart.cubes.first()
-                    val headTriple = triples.first()
-                    val headW = headCube.maxX - headCube.minX
-                    val headH = headCube.maxY - headCube.minY
-
-                    triples.forEach { (cube, offsetX, offsetY) ->
-                        val polygon = cube.polygons.firstOrNull { p -> p.normal.z() < -0.5f } ?: return@forEach
-                        val u0 = polygon.vertices[1].u
-                        val v0 = polygon.vertices[1].v
-                        val u1 = polygon.vertices[3].u
-                        val v1 = polygon.vertices[3].v
-
-                        val offsetX = offsetX - headTriple.second
-                        val offsetY = offsetY - headTriple.third
-                        val deltaX = (cube.minX + offsetX - headCube.minX) / headW
-                        val deltaY = (cube.minY + offsetY - headCube.minY) / headH
-                        val deltaW = (cube.maxX - cube.minX) / headW
-                        val deltaH = (cube.maxY - cube.minY) / headH
-
-                        val x = x + deltaX * width
-                        val y = y + deltaY * height
-                        val width = deltaW * width
-                        val height = deltaH * height
-                        val radius = if (cube == headCube) radius else Radius.EMPTY
-                        val squirt = if (cube == headCube) squirt else Squirt.EMPTY
-
-                        it.addVertex(context.matrix4f(), x,         y + height, width, height, u0, v1, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(currentColor()).rgb)
-                        it.addVertex(context.matrix4f(), x + width, y + height, width, height, u1, v1, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(currentColor()).rgb)
-                        it.addVertex(context.matrix4f(), x + width, y,          width, height, u1, v0, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(currentColor()).rgb)
-                        it.addVertex(context.matrix4f(), x,         y,          width, height, u0, v0, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(currentColor()).rgb)
-
-                        vertices += 4
-                    }
-
-                    vertices
+                    it.addVertex(context.matrix4f(), x,         y + height, width, height, 0.125f, 0.25f, radius.leftBottomRadius,  squirt.leftBottomSquirt).setColor(gradient.leftBottomColor.mul(currentColor()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y + height, width, height, 0.25f, 0.25f, radius.rightBottomRadius, squirt.rightBottomSquirt).setColor(gradient.rightBottomColor.mul(currentColor()).rgb)
+                    it.addVertex(context.matrix4f(), x + width, y,          width, height, 0.25f, 0.125f, radius.rightTopRadius,    squirt.rightTopSquirt).setColor(gradient.rightTopColor.mul(currentColor()).rgb)
+                    it.addVertex(context.matrix4f(), x,         y,          width, height, 0.125f, 0.125f, radius.leftTopRadius,     squirt.leftTopSquirt).setColor(gradient.leftTopColor.mul(currentColor()).rgb)
+                    4
                 }
                 .build()
         )
